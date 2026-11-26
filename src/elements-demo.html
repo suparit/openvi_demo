@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVI — Reusable Widget Elements</title>
+  <link rel="stylesheet" href="core/tokens.css">
+  <link rel="stylesheet" href="widgets/seven-segment/seven-segment.css">
+  <link rel="stylesheet" href="widgets/analog-meter/analog-meter.css">
+  <link rel="stylesheet" href="widgets/rotary-knob/rotary-knob.css">
+  <link rel="stylesheet" href="widgets/crt-fmc/crt-fmc.css">
+  <link rel="stylesheet" href="elements/openvi-elements.css">
+  <style>
+    body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink); }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    h1 { margin: 0; font-size: 18px; }
+    p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    code { font-family: var(--font-mono); color: var(--brand); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { margin: 0; font-size: 12px; font-family: var(--font-mono); color: var(--ink-sec); }
+    .card .ctl { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+    .card .ctl input { flex: 1; accent-color: var(--brand); }
+    .seg-host { height: 170px; }
+    .fmc-host { height: 460px; }
+    #log { font-family: var(--font-mono); font-size: 11px; color: #86efac; background: #07090d; border: 1px solid var(--border); border-radius: 6px; padding: 10px; min-height: 90px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>OpenVI reusable widget elements</h1>
+      <p>Each widget is a standalone custom element driven by attributes. They share the light and vibration buses automatically.
+         Add <code>static</code> to opt out of vibration.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>&lt;openvi-analog-meter&gt;</h2>
+        <openvi-analog-meter id="demoMeter" value="120" dial-title="DC VOLTS" sub-title="BENCH SUPPLY"></openvi-analog-meter>
+        <label class="ctl">value <input type="range" min="0" max="300" value="120" data-target="demoMeter" data-attr="value"></label>
+      </div>
+
+      <div class="card">
+        <h2>&lt;openvi-rotary-knob&gt;</h2>
+        <openvi-rotary-knob id="demoKnob" value="2.5" accent-theme="amber"></openvi-rotary-knob>
+      </div>
+
+      <div class="card">
+        <h2>&lt;openvi-seven-segment&gt;</h2>
+        <openvi-seven-segment id="demoSeg" class="seg-host" value="2.500" color="amber" static></openvi-seven-segment>
+        <p>Static (ignores vibration). Mirrors the knob via the <code>openvi-change</code> event.</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card" style="grid-column: span 2;">
+        <h2>&lt;openvi-crt-fmc&gt;</h2>
+        <openvi-crt-fmc id="demoFmc" class="fmc-host" phosphor-color="cyan"></openvi-crt-fmc>
+      </div>
+      <div class="card">
+        <h2>DOM events</h2>
+        <div id="log"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="core/registry.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/light-bus.js"></script>
+  <script src="core/vibration-bus.js"></script>
+  <script src="core/chassis-kernel.js"></script>
+  <script src="widgets/seven-segment/seven-segment.js"></script>
+  <script src="widgets/analog-meter/analog-meter.js"></script>
+  <script src="widgets/rotary-knob/rotary-knob.js"></script>
+  <script src="widgets/crt-fmc/crt-fmc.js"></script>
+  <script src="elements/openvi-elements.js"></script>
+  <script>
+    (() => {
+      window.OpenVIGlobalVibration.applyProfile('CRUISE');
+      const log = document.getElementById('log');
+      const write = (line) => { log.textContent = `${line}\n${log.textContent}`.split('\n').slice(0, 12).join('\n'); };
+
+      document.querySelectorAll('[data-target]').forEach((input) => {
+        input.addEventListener('input', () => {
+          document.getElementById(input.dataset.target).setAttribute(input.dataset.attr, input.value);
+        });
+      });
+
+      const seg = document.getElementById('demoSeg');
+      document.addEventListener('openvi-change', (e) => {
+        seg.setAttribute('value', e.detail.value.toFixed(3));
+        write(`openvi-change  ${e.target.id}  value=${e.detail.value}`);
+      });
+      document.addEventListener('openvi-target', (e) => write(`openvi-target  ${e.target.id}  value=${e.detail.value}`));
+      document.addEventListener('openvi-stage', (e) => write(`openvi-stage   ${e.detail.signalId}=${e.detail.value}`));
+      document.addEventListener('openvi-commit', (e) => write(`openvi-commit  ${JSON.stringify(e.detail)}`));
+    })();
+  </script>
+</body>
+</html>

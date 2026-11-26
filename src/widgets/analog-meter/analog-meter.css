@@ -1,0 +1,33 @@
+/* =========================================================================
+   COMPONENT #2: OpenVIAnalogMeter (v1.2.0 — DG-2026-082)
+   ========================================================================= */
+.meter-module-chassis {
+  width: 100%;
+  height: 100%;
+  padding: 15px 18px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-mono);
+}
+.meter-header-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 22px;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+.meter-footer-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 22px;
+  font-size: 9px;
+  color: var(--muted);
+}

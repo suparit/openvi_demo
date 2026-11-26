@@ -1,0 +1,19 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.lnk
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Build outputs (regenerate with: python build.py)
+dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log

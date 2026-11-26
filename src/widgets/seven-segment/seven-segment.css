@@ -1,0 +1,70 @@
+/* =========================================================================
+   COMPONENT #1: OpenVI7SegmentDisplay (v1.0.3 — Flush Glareshield Readout)
+   ========================================================================= */
+.seg-module-chassis {
+  width: 100%;
+  height: 100%;
+  padding: 15px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+.seg-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+.seg-engraved-tag {
+  color: #ffcf70;
+  transition: opacity 0.08s ease, text-shadow 0.08s ease;
+}
+.seg-recessed-bezel {
+  position: relative;
+  flex: 1;
+  padding: 10px 12px;
+  background: #060709;
+  border: 2px solid #040507;
+  border-bottom-color: #383e4a;
+  border-right-color: #282c35;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.seg-digits-row {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  will-change: transform;
+}
+.seg-vignette-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 5px;
+}
+.seg-glass-glare {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  z-index: 4;
+}
+.seg-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 9.5px;
+  color: var(--muted);
+}

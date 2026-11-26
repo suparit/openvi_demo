@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVI_STUDIO — 4-Component Live Rack Composer (Edit Grid &amp; Run Mode)</title>
+  <link rel="stylesheet" href="core/tokens.css">
+  <link rel="stylesheet" href="app/app.css">
+  <link rel="stylesheet" href="composer/rack-composer.css">
+  <link rel="stylesheet" href="widgets/seven-segment/seven-segment.css">
+  <link rel="stylesheet" href="widgets/analog-meter/analog-meter.css">
+  <link rel="stylesheet" href="widgets/rotary-knob/rotary-knob.css">
+  <link rel="stylesheet" href="widgets/crt-fmc/crt-fmc.css">
+  <link rel="stylesheet" href="elements/openvi-elements.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-title">
+        <h1>
+          <span>OpenVI_STUDIO — 4-Component Live Rack Composer</span>
+          <span class="tag-mono">OPENVI v1.3 • MODULAR WIDGETS</span>
+        </h1>
+        <p>สับสวิตช์ <strong>✎ EDIT GRID</strong> เพื่อลากย้าย-สลับที่-ยืดหดทั้ง 4 โมดูลบนตารางแม่เหล็ก <code>12-Col × 1U</code> แล้วสับกลับ <strong>▶ RUN MODE</strong> เพื่อซิงก์แสงเงาและแรงสั่นทันทีโดยไม่รีโหลดคลาส</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="mode-switch-group" role="group" aria-label="สลับโหมดทำงานของตู้แร็ค">
+          <button type="button" class="mode-switch-btn active-run" id="btnModeRun">▶ RUN MODE</button>
+          <button type="button" class="mode-switch-btn" id="btnModeEdit">✎ EDIT GRID</button>
+        </div>
+        <button type="button" class="btn btn-jolt" id="btnHeaderJolt">⚡ IMPULSE JOLT</button>
+        <button type="button" class="btn" id="btnAudioToggle">เสียงคลิก: ON</button>
+      </div>
+    </header>
+
+    <div class="demo-layout">
+      <!-- LEFT: SHARED KERNEL LIGHTING, VIBRATION & SIGNAL BUS RIG -->
+      <aside class="panel-card" aria-label="แผงควบคุมบัสกลางทั้งโถงตู้แร็ค">
+        <div class="panel-head">
+          <h2>ควบคุมบัสกลางร่วม 4 โมดูล</h2>
+        </div>
+        <div class="rig-stack">
+          <!-- 1. Shared Kernel Lighting Bus -->
+          <div class="rig-box">
+            <div style="font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:var(--brand);letter-spacing:0.04em;">
+              1. SHARED LIGHTING BUS (4 โมดูลพร้อมกัน)
+            </div>
+            <label class="prop-field">
+              <span>Light Azimuth: <strong id="glAzLbl">190°</strong></span>
+              <input type="range" id="glAzRange" min="0" max="360" step="1" value="190">
+            </label>
+            <label class="prop-field">
+              <span>Elevation: <strong id="glElLbl">72°</strong></span>
+              <input type="range" id="glElRange" min="10" max="85" step="1" value="72">
+            </label>
+            <label class="prop-field">
+              <span>External Intensity: <strong id="glExtLbl">100%</strong></span>
+              <input type="range" id="glExtRange" min="0" max="100" step="1" value="100">
+            </label>
+            <label class="prop-field">
+              <span>Backlight / Post-Light: <strong id="glPostLbl">81%</strong></span>
+              <input type="range" id="glPostRange" min="0" max="100" step="1" value="81">
+            </label>
+            <label class="prop-field">
+              <span>Glass Specular / Patina: <strong id="glPatLbl">86%</strong></span>
+              <input type="range" id="glPatRange" min="0" max="100" step="1" value="86">
+            </label>
+          </div>
+
+          <!-- 2. Shared Kernel Vibration Bus -->
+          <div class="rig-box" style="border-color:rgba(255, 159, 0, 0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:var(--amber);letter-spacing:0.04em;">
+                2. SHARED VIBRATION BUS (IN-PHASE)
+              </span>
+              <span class="tag-mono" id="vibGReadout" style="font-size:10px;padding:1px 6px;">0.00 g</span>
+            </div>
+            <label class="prop-field">
+              <span>Vibration Profile</span>
+              <select class="select" id="vibProfileSel">
+                <option value="OFF">OFF (Static 0.00g • ADR-08 Sleep)</option>
+                <option value="GROUND_IDLE">GROUND_IDLE (16Hz Runway)</option>
+                <option value="CRUISE">CRUISE (24Hz Harmonic)</option>
+                <option value="TURBULENCE">TURBULENCE (Heavy OU Gust)</option>
+                <option value="ATE_SIGNAL" selected>ATE_SIGNAL (55Hz Shaker Table)</option>
+              </select>
+            </label>
+            <label class="prop-field">
+              <span>Base Accel Amp: <strong id="vibAmpLbl">0.28 g</strong></span>
+              <input type="range" id="vibAmpRange" min="0" max="0.80" step="0.02" value="0.28">
+            </label>
+            <label class="prop-field">
+              <span>OU Gust Intensity: <strong id="vibGustLbl">0.05</strong></span>
+              <input type="range" id="vibGustRange" min="0" max="1.50" step="0.05" value="0.05">
+            </label>
+            <label class="prop-field">
+              <span>Engine / Shaker Freq: <strong id="vibEngLbl">55 Hz</strong></span>
+              <input type="range" id="vibEngRange" min="6" max="60" step="1" value="55">
+            </label>
+            <label class="prop-field">
+              <span>Shock-Mount Cutoff: <strong id="vibMountLbl">14 Hz</strong></span>
+              <input type="range" id="vibMountRange" min="4" max="25" step="1" value="14">
+            </label>
+            <label class="prop-field">
+              <span>Needle Imbalance: <strong id="mtrImbLbl">0.04 rad/g</strong></span>
+              <input type="range" id="mtrImbRange" min="0" max="0.12" step="0.01" value="0.04">
+            </label>
+          </div>
+
+          <!-- 3. Bench Signal & Theme Quick Test -->
+          <div class="rig-box">
+            <div style="font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:var(--ink-sec);letter-spacing:0.04em;">
+              3. ทดสอบส่งสัญญาณข้ามโมดูล (SIGNAL BUS)
+            </div>
+            <div class="prop-field">
+              <span>ตบเข็มแรงดัน Analog Meter (0–300 V)</span>
+              <div class="prop-btn-row">
+                <button type="button" class="btn" data-volt="0">0 V</button>
+                <button type="button" class="btn" data-volt="57">57 V</button>
+                <button type="button" class="btn" data-volt="150">150 V</button>
+                <button type="button" class="btn" data-volt="255">255 V</button>
+                <button type="button" class="btn" data-volt="292">292 V</button>
+              </div>
+            </div>
+            <div class="prop-field">
+              <span>ค่ากระแส (หรือหมุนลูกบิด 3D -> กด L4 บน FMC)</span>
+              <div class="prop-btn-row">
+                <button type="button" class="btn" data-curr="3.250">3.250 A</button>
+                <button type="button" class="btn" data-curr="4.851">4.851 A</button>
+                <button type="button" class="btn" data-curr="6.250">6.250 A</button>
+                <button type="button" class="btn" data-curr="OL">OL</button>
+              </div>
+            </div>
+            <label class="prop-field">
+              <span>โทนสีไฟหน้าปัดทั้งโถง (Unified Theme)</span>
+              <select class="select" id="globalThemeColorSel">
+                <option value="green" selected>Phosphor Emerald Green (#18ff62)</option>
+                <option value="amber">Tactical Cockpit Amber (#ff9f00)</option>
+                <option value="cyan">Stealth Radar Cyan (#00ebd4)</option>
+              </select>
+            </label>
+            <label class="prop-field">
+              <span>จำลอง Fault แจ้งเตือนบน CDU/FMC</span>
+              <select class="select" id="fmcFaultSel">
+                <option value="NONE">NONE (สภาวะปกติ Nominal)</option>
+                <option value="R2_HSCC">R2 Critical: HSCC CROWBAR &gt;312V TRIP!</option>
+                <option value="R1_STALE">R1 Critical: LINK LOST &gt;500MS</option>
+                <option value="L2_OVERVOLT">L2 Caution: OVERVOLTAGE 278.4V</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: SINGLE UNIFIED 19" AVIONICS CONSOLE ROOM + LIVE RACK COMPOSER -->
+      <section class="rack-frame" aria-label="โถงตู้แร็คเดี่ยวไร้กรอบกั้น รวม 4 คอมโพเนนต์ พร้อมโหมดจัดวางสด">
+        <div class="panel-head">
+          <h2>19&quot; EIA-310 UNIFIED INSTRUMENT ROOM • LIVE RACK COMPOSER</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag-mono" id="gridVerifyBadge">GRID VERIFIED ✓</span>
+            <button type="button" class="btn" id="btnToggleManifest" style="padding:4px 9px;font-family:var(--font-mono);font-size:11px;">{ } RACK_MANIFEST.json</button>
+          </div>
+        </div>
+
+        <!-- Visible when EDIT GRID Mode is ON -->
+        <div class="composer-edit-bar" id="composerEditBar">
+          <div class="composer-hint">
+            <span><strong>✎ EDIT GRID ACTIVE (พักแรงสั่น 0.00g ชั่วคราว):</strong> ลากกลางโมดูลเพื่อย้าย/สลับที่ • ดึงมุม <code>↘ RESIZE</code> เพื่อยืดหด</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn" data-layout-preset="DEFAULT_FLUSH" style="padding:5px 9px;font-size:11.5px;">ค่าตั้งต้น 18U×12</button>
+            <button type="button" class="btn" data-layout-preset="MIRROR_SWAP" style="padding:5px 9px;font-size:11.5px;">สลับฝั่ง ซ้าย⇄ขวา</button>
+            <button type="button" class="btn" data-layout-preset="GLARESHIELD_TOP" style="padding:5px 9px;font-size:11.5px;">ป้าย 7-Seg เต็ม 12-Col บนสุด</button>
+            <button type="button" class="btn" data-layout-preset="OPEN_WORKBENCH" style="padding:5px 9px;font-size:11.5px;">กระจายเว้นที่ว่างให้ลากเล่น</button>
+          </div>
+        </div>
+
+        <div class="rack-room-shell">
+          <div class="eia-rail" aria-hidden="true"></div>
+          <div class="rack-room-viewport">
+            <div class="rack-room-stage" id="rackRoomStage">
+              <div class="rack-blueprint-grid" id="rackBlueprintGrid" aria-hidden="true"></div>
+              <div class="rack-unified-room" id="openviRackRoot">
+                <div class="rack-drop-ghost" id="rackDropGhost"></div>
+              </div>
+            </div>
+          </div>
+          <div class="eia-rail" aria-hidden="true"></div>
+        </div>
+
+        <div class="console-telemetry-bar" id="consoleStatusBar">
+          <span id="consoleGuideHint"><strong>BAY STATUS:</strong> หมุนลูกบิด <code>OpenVI3DRotaryKnob</code> เพื่อ Stage กระแสเข้า <code>CDU/FMC</code> แล้วกด <code>L4</code> ส่งขึ้นจอ <code>7-Segment</code> (หรือกด <code>✎ EDIT GRID</code> ด้านบนเพื่อจัดหน้าปัดเอง)</span>
+          <span id="consoleLiveSummary">Az: 190° • Vib: ATE_SIGNAL • 4 Stages Phase-Locked</span>
+        </div>
+
+        <!-- Collapsible Live RACK_MANIFEST.json Inspector / Editor -->
+        <div class="manifest-drawer" id="manifestDrawer">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:800;color:var(--brand);">
+              LIVE RACK_MANIFEST.json (อัปเดตสดทุกครั้งที่ลากวาง • แก้ตัวเลขแล้วกด Apply ทดสอบตัวตรวจตารางได้)
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnApplyManifestJson" style="padding:5px 10px;font-size:11.5px;">Apply JSON ลงตู้แร็ค</button>
+              <button type="button" class="btn" id="btnCopyManifestJson" style="padding:5px 10px;font-size:11.5px;">คัดลอก JSON</button>
+            </div>
+          </div>
+          <textarea class="manifest-textarea" id="manifestJsonTextarea" spellcheck="false" aria-label="RACK_MANIFEST.json Live Source"></textarea>
+          <div id="manifestFeedbackMsg" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+            สถานะตัวตรวจ <code>verifyRackManifest</code>: พร้อมใช้งาน
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LAYER 3: DECLARATIVE 2D (18U x 12-COLUMN) FLUSH CONSOLE MANIFEST
+       - Left Bay  (Col 1..5):  [Row 1..9: AnalogMeter] + [Row 10..18: 3DRotaryKnob]
+       - Right Bay (Col 6..12): [Row 1..5: 7-Segment]   + [Row 6..18:  CDU/FMC]
+       -> Top & Bottom Edges Flush 100% (9+9 = 18U == 5+13 = 18U, 5+7 = 12 Cols!)
+       ========================================================================= -->
+  <script id="openvi-rack-manifest" type="application/json">
+  {
+    "rackTitle": "OPENVI_STUDIO — 4-COMPONENT MONOLITHIC FLIGHT-DECK BAY",
+    "defaultLight": { "azimuth": 190, "elevation": 72, "extIntensity": 100, "postLight": 81, "glassPatina": 86 },
+    "defaultVibrationProfile": "ATE_SIGNAL",
+    "slots": [
+      {
+        "id": "slot_volt_meter",
+        "type": "OpenVIAnalogMeter",
+        "row": 1,
+        "rowSpan": 9,
+        "colStart": 1,
+        "colSpan": 5,
+        "signalId": "ac_src.volt_read_v",
+        "props": { "title": "AC VOLTS", "subTitle": "RMS • HSCC 312V", "value": 292.0, "zeta": 0.70, "omegaN": 20.0, "imbalance": 0.04, "dialStyle": "AVIONICS_WARM" }
+      },
+      {
+        "id": "slot_curr_7seg",
+        "type": "OpenVI7SegmentDisplay",
+        "row": 1,
+        "rowSpan": 5,
+        "colStart": 6,
+        "colSpan": 7,
+        "signalId": "ac_src.curr_read_a",
+        "props": { "digitsCount": 5, "color": "green", "digitWidthPx": 46, "dpScale": 1.48, "valueText": "4.851" }
+      },
+      {
+        "id": "slot_cdu_fmc",
+        "type": "OpenVICrtFmcUnit",
+        "row": 6,
+        "rowSpan": 13,
+        "colStart": 6,
+        "colSpan": 7,
+        "signalId": "ac_src.cdu_command",
+        "props": { "page": "TELEMETRY", "phosphorColor": "green", "scanlineOpacity": 0.28, "scratchpadValue": "5.250" }
+      },
+      {
+        "id": "slot_curr_knob",
+        "type": "OpenVI3DRotaryKnob",
+        "row": 10,
+        "rowSpan": 9,
+        "colStart": 1,
+        "colSpan": 5,
+        "signalId": "ac_src.curr_set_a",
+        "props": { "min": 0.0, "max": 10.0, "value": 3.25, "stepCoarse": 0.25, "stepFine": 0.01, "unit": "A", "dragMode": "RADIAL", "scaleMode": "5PT", "skin": "STEALTH", "knob3dStyle": "CNC_TURRET", "accentTheme": "green" }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Core → widgets (self-registering) → elements → composer → app -->
+  <script src="core/registry.js"></script>
+  <script src="core/audio.js"></script>
+  <script src="core/light-bus.js"></script>
+  <script src="core/vibration-bus.js"></script>
+  <script src="core/chassis-kernel.js"></script>
+  <script src="widgets/seven-segment/seven-segment.js"></script>
+  <script src="widgets/analog-meter/analog-meter.js"></script>
+  <script src="widgets/rotary-knob/rotary-knob.js"></script>
+  <script src="widgets/crt-fmc/crt-fmc.js"></script>
+  <script src="elements/openvi-elements.js"></script>
+  <script src="composer/rack-composer.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* =========================================================================
+   COMPONENT #3: OpenVI3DRotaryKnob (v1.1.0 — DG-2026-083 Approved)
+   ========================================================================= */
+.knob-module-chassis {
+  width: 100%;
+  height: 100%;
+  min-width: 268px;
+  padding: 15px 28px 16px; /* DG-2026-083 28px Horizontal DZUS Clearance */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-family: var(--font-mono);
+}
+.knob-header-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+.knob-dial-stage {
+  width: 196px;
+  height: 196px;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+.knob-dial-stage:active {
+  cursor: grabbing;
+}
+.knob-bottom-deck {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+.knob-step-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  width: 32px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #434956;
+  border-top-color: #6c7588;
+  background: linear-gradient(180deg, #353a45 0%, #1d2027 100%);
+  color: #e2e8f0;
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 #0a0c10, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+.knob-step-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.knob-step-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #0a0c10;
+}
+.knob-lcd-box {
+  min-width: 118px;
+  padding: 4px 10px;
+  background: #050709;
+  border: 1.5px solid #222730;
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+  border-radius: 5px;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.knob-footer-hint {
+  font-size: 8.8px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  text-align: center;
+}

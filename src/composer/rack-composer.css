@@ -1,0 +1,363 @@
+/* =========================================================================
+   SINGLE UNIFIED 19" AVIONICS CONSOLE ROOM + LIVE RACK COMPOSER
+   - ไร้กรอบ static กั้นแยกห้องรายโมดูล
+   - มีรางยึดตู้แร็ค EIA-310 ซ้าย-ขวา และช่องไฟกันชน 18px (In-Phase Lock)
+   - สับสวิตช์ EDIT GRID เพื่อเปิดตารางแม่เหล็ก C1..C12 x 1U ลากย้าย-ยืดหดสด
+   ========================================================================= */
+.rack-frame {
+  background: #12151b;
+  border: 1px solid #303643;
+  border-radius: var(--radius);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.rack-room-shell {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 22px;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(56, 65, 82, 0.24) 0%, rgba(12, 14, 18, 0.96) 76%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    #0b0d11;
+  box-shadow: inset 0 14px 36px rgba(0, 0, 0, 0.88);
+}
+
+@media (max-width: 640px) {
+  .rack-room-shell {
+    grid-template-columns: 12px minmax(0, 1fr) 12px;
+  }
+}
+
+/* 19-Inch EIA-310 Punched Anodized Rack Ears */
+.eia-rail {
+  background: linear-gradient(90deg, #1b1e25 0%, #101217 50%, #20242d 100%);
+  border-right: 1px solid #07080a;
+  border-left: 1px solid #2b303c;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.85);
+  background-image: radial-gradient(ellipse 4.5px 3.2px at 50% 18px, #040507 68%, #383f4d 74%, transparent 80%);
+  background-size: 100% 36px;
+  opacity: 0.92;
+}
+
+.rack-room-viewport {
+  position: relative;
+  overflow-x: auto;
+}
+
+.rack-room-stage {
+  position: relative;
+  min-width: 0;
+}
+.rack-room-stage.is-editing {
+  min-width: 720px;
+}
+
+/* Magnetic 12-Col x 1U Blueprint Grid Overlay (Visible in EDIT GRID Mode) */
+.rack-blueprint-grid {
+  position: absolute;
+  inset: 24px 22px 26px;
+  display: none;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 18px;
+  gap: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+.rack-room-stage.is-editing .rack-blueprint-grid {
+  display: grid;
+}
+.bp-grid-cell {
+  border: 1px dashed rgba(0, 235, 212, 0.16);
+  background: rgba(0, 235, 212, 0.02);
+  border-radius: 3px;
+}
+.bp-grid-cell[data-col-lbl]::before {
+  content: attr(data-col-lbl);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(0, 235, 212, 0.55);
+  text-align: center;
+  line-height: 16px;
+}
+
+.rack-unified-room {
+  position: relative;
+  z-index: 2;
+  padding: 24px 22px 26px; /* Perimeter Sway Envelope (>= 16px max shock excursion) */
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 18px;
+  gap: 18px; /* Uniform In-Phase Clearance Channel */
+  align-items: stretch;
+  transition: min-height 0.18s ease;
+}
+
+/* Single-column fallback: toggled by RackComposer when any slot would be narrower
+   than its widget's registered minWidthPx (prevents chassis overlap). */
+.rack-room-stage.is-stacked .rack-unified-room {
+  padding: 18px 14px 20px;
+  grid-auto-rows: auto;
+}
+.rack-room-stage.is-stacked .rack-slot-frameless {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+}
+
+/* Mode Switcher Segmented Key-Switch (RUN vs EDIT GRID) */
+.mode-switch-group {
+  display: inline-flex;
+  background: #0b0d11;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+.mode-switch-btn {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+.mode-switch-btn:hover {
+  color: var(--ink);
+}
+.mode-switch-btn.active-run {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
+}
+.mode-switch-btn.active-edit {
+  background: var(--brand-dim);
+  color: var(--brand);
+  border-color: rgba(0, 235, 212, 0.55);
+  box-shadow: 0 0 14px rgba(0, 235, 212, 0.22);
+}
+
+/* Composer Edit Toolbar */
+.composer-edit-bar {
+  display: none;
+  padding: 9px 16px;
+  background: linear-gradient(90deg, rgba(0, 235, 212, 0.10) 0%, rgba(20, 24, 32, 0.96) 55%);
+  border-bottom: 1px solid rgba(0, 235, 212, 0.30);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.composer-edit-bar.visible {
+  display: flex;
+}
+.composer-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #99f6e4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Protective Drag Shield & Corner Resize Handle in EDIT GRID Mode */
+.slot-edit-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  border: 1.5px dashed rgba(0, 235, 212, 0.62);
+  border-radius: 9px;
+  background: rgba(6, 18, 22, 0.22);
+  cursor: grab;
+  touch-action: none;
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.rack-room-stage.is-editing .slot-edit-shield {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 9px;
+}
+.slot-edit-shield:hover {
+  border-color: #00ebd4;
+  background: rgba(0, 235, 212, 0.08);
+  box-shadow: 0 0 0 2px rgba(0, 235, 212, 0.20);
+}
+.slot-edit-shield:active {
+  cursor: grabbing;
+}
+.rack-slot-frameless.is-dragging {
+  opacity: 0.55;
+  z-index: 45;
+}
+.slot-coord-chip {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #041b18;
+  background: #00ebd4;
+  padding: 2px 7px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.slot-drag-center-badge {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(11, 14, 19, 0.86);
+  border: 1px solid rgba(0, 235, 212, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+.slot-resize-handle {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(15, 18, 24, 0.94);
+  border: 1.5px solid rgba(255, 159, 0, 0.72);
+  border-radius: 5px;
+  padding: 3px 8px;
+  cursor: nwse-resize;
+  touch-action: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+.slot-resize-handle:hover {
+  background: rgba(255, 159, 0, 0.25);
+  transform: scale(1.05);
+}
+
+/* Live Magnetic Drop / Resize Ghost Preview */
+.rack-drop-ghost {
+  display: none;
+  position: relative;
+  z-index: 40;
+  border-radius: 9px;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 8px;
+}
+.rack-drop-ghost.active {
+  display: flex;
+}
+.rack-drop-ghost.ghost-valid {
+  border: 2px solid #22c55e;
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.25), inset 0 0 16px rgba(34, 197, 94, 0.12);
+}
+.rack-drop-ghost.ghost-swap {
+  border: 2px solid #ff9f00;
+  background: rgba(255, 159, 0, 0.18);
+  color: #fde68a;
+  box-shadow: 0 0 20px rgba(255, 159, 0, 0.28), inset 0 0 16px rgba(255, 159, 0, 0.14);
+}
+.rack-drop-ghost.ghost-invalid {
+  border: 2px solid #ff453a;
+  background: rgba(255, 69, 58, 0.18);
+  color: #fca5a5;
+  box-shadow: 0 0 20px rgba(255, 69, 58, 0.30), inset 0 0 16px rgba(255, 69, 58, 0.14);
+}
+
+/* Live RACK_MANIFEST.json Drawer */
+.manifest-drawer {
+  display: none;
+  background: #0b0e13;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px 14px;
+  flex-direction: column;
+  gap: 8px;
+}
+.manifest-drawer.open {
+  display: flex;
+}
+.manifest-textarea {
+  width: 100%;
+  min-height: 175px;
+  background: #07090d;
+  color: #86efac;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* Frameless Mount Slot: Zero static walls, zero background box, unclipped 3D shadow */
+.rack-slot-frameless {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+/* Hide legacy per-cell stage pill inside the unified console bay */
+.rack-unified-room .stage-readout-pill {
+  display: none;
+}
+
+.rack-unified-room .vib-mount {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  will-change: transform;
+}
+
+.console-telemetry-bar {
+  padding: 9px 16px;
+  background: #101319;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.console-telemetry-bar strong {
+  color: var(--ink-sec);
+}

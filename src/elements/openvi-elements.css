@@ -1,0 +1,19 @@
+/* Standalone layout for <openvi-*> custom elements (outside the rack composer). */
+openvi-seven-segment,
+openvi-analog-meter,
+openvi-rotary-knob,
+openvi-crt-fmc {
+  display: block;
+}
+openvi-seven-segment { min-width: 343px; }
+openvi-analog-meter  { min-width: 260px; }
+openvi-rotary-knob   { min-width: 268px; }
+openvi-crt-fmc       { min-width: 320px; }
+
+.openvi-element-host,
+.openvi-element-host > .vib-mount {
+  height: 100%;
+}
+.openvi-element-host .stage-readout-pill {
+  display: none;
+}
